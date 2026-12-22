@@ -3,8 +3,7 @@ from typing import Any
 
 
 class CompletenessEvaluator:
-    """
-    Heuristic coverage check against the planner's sub-questions.
+    """Heuristic coverage check against the planner's sub-questions.
 
     This is a screening step, not semantic entailment or proof of correctness.
     """
@@ -17,7 +16,18 @@ class CompletenessEvaluator:
         "who", "why", "with", "work", "explain", "describe", "discuss",
         "role", "main", "key", "important", "following", "introduced",
         "component", "components", "architecture", "transformer", "mechanism",
+        # Output-format terms are not research concepts.
+        "sentence", "sentences", "word", "words", "bullet", "bullets",
+        "point", "points", "paragraph", "paragraphs", "briefly", "brief",
+        "short", "concise", "detail", "format", "list",
+        "one", "two", "three", "four", "five", "six", "seven", "eight",
+        "nine", "ten",
     }
+
+    FORMAT_PATTERNS = (
+        r"\b(?:in\s+)?(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:sentences?|words?|paragraphs?|bullet\s+points?)\b",
+        r"\b(?:briefly|in\s+brief|in\s+short|concisely)\b",
+    )
 
     def __init__(self, minimum_coverage: float = 0.75):
         if not 0 <= minimum_coverage <= 1:
@@ -26,7 +36,6 @@ class CompletenessEvaluator:
 
     @staticmethod
     def _normalize_term(token: str) -> str:
-        # Small, transparent normalization for common inflections.
         aliases = {
             "databases": "database",
             "retrieval": "retrieve",
@@ -46,10 +55,13 @@ class CompletenessEvaluator:
 
     @classmethod
     def _terms(cls, text: str) -> set[str]:
+        cleaned = str(text).lower()
+        for pattern in cls.FORMAT_PATTERNS:
+            cleaned = re.sub(pattern, " ", cleaned, flags=re.IGNORECASE)
         return {
             cls._normalize_term(token)
-            for token in re.findall(r"[a-zA-Z0-9]+", str(text).lower())
-            if len(token) > 2 and token not in cls.STOPWORDS
+            for token in re.findall(r"[a-zA-Z0-9]+", cleaned)
+            if len(token) > 2 and token not in cls.STOPWORDS and not token.isdigit()
         }
 
     @staticmethod
@@ -75,8 +87,6 @@ class CompletenessEvaluator:
             matched = sorted(required.intersection(answer_terms))
             missing = sorted(required.difference(answer_terms))
             coverage = round(len(matched) / len(required), 3) if required else 1.0
-            # Generic planner wording may contain no concept-bearing terms after
-            # stop-word removal. Do not fail such a sub-question automatically.
             covered = not required or coverage >= self.minimum_coverage
 
             checks.append({

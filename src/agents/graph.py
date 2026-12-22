@@ -18,9 +18,9 @@ rewriter = QueryRewriter(max_retries=1)
 answer_generator = AnswerGenerator(
     model="llama3.2:1b",
     timeout=45,
-    max_evidence=3,
-    max_content_chars=700,
-    validation_retries=0,
+    max_evidence=2,
+    max_content_chars=500,
+    validation_retries=1,
 )
 citation_validator = CitationValidator()
 completeness_evaluator = CompletenessEvaluator()
@@ -70,6 +70,55 @@ def _round_robin_evidence(question_evidence, max_items=None):
                 return ordered
     return ordered
 
+
+def select_relevant_evidence(question, question_evidence, max_items=2):
+    """Prioritize evidence with meaningful keyword overlap."""
+    question_terms = {
+        token.lower()
+        for token in question.split()
+        if len(token) > 2
+    }
+
+    candidates = []
+
+    for group in question_evidence or []:
+        for raw_item in group.get("evidence", []):
+            item = _dump(raw_item)
+            content = str(item.get("content", "")).lower()
+            title = str(item.get("title", "")).lower()
+
+            text = f"{title} {content}"
+
+            score = sum(
+                term in text for term in question_terms
+            )
+
+            if score > 0:
+                candidates.append((score, item))
+
+    candidates.sort(key=lambda x: x[0], reverse=True)
+
+    selected = []
+    seen = set()
+
+    for score, item in candidates:
+        identity = (
+            item.get("source_name"),
+            item.get("url"),
+            item.get("page"),
+            item.get("content", "")[:180],
+        )
+
+        if identity in seen:
+            continue
+
+        seen.add(identity)
+        selected.append(item)
+
+        if len(selected) >= max_items:
+            break
+
+    return selected
 
 def route_after_planner(state):
     return "end" if state.get("status") == "failed" else "retrieve"
@@ -281,11 +330,27 @@ def build_graph(custom_planner=None, custom_retriever=None, custom_grader=None,
                 "rewritten_count": len(retry_items)}],
         }
 
+    
     def generate_node(state):
         start = time.perf_counter()
-        evidence = _round_robin_evidence(
-            state.get("question_evidence", []), max_items=max_evidence
-        )
+        evidence = select_relevant_evidence(
+             state["question"],
+             state.get("question_evidence", []),
+             max_items=max_evidence,
+             )
+
+        # DEBUG: Inspect the evidence selected for answer generation.
+        print("\n========== SELECTED EVIDENCE DEBUG ==========")
+        print("RESEARCH QUESTION:", state.get("question"))
+        print("SELECTED EVIDENCE COUNT:", len(evidence))
+        for index, item in enumerate(evidence, start=1):
+            print(f"\n--- EVIDENCE {index} ---")
+            print("SOURCE:", item.get("source_name"))
+            print("TITLE:", item.get("title"))
+            print("SOURCE TYPE:", item.get("source_type"))
+            print("CONTENT:", str(item.get("content", ""))[:500])
+        print("========== END EVIDENCE DEBUG ==========\n")
+
         if not evidence:
             fallback = state.get("evidence", []) or []
             evidence = _round_robin_evidence(
@@ -295,30 +360,32 @@ def build_graph(custom_planner=None, custom_retriever=None, custom_grader=None,
 
         if not evidence:
             return {
-                "status": "insufficient_evidence", "answer": "", "answer_claims": [],
+                "status": "insufficient_evidence",
+                "answer": "",
+                "answer_claims": [],
                 "evidence": [],
                 "execution_trace": state.get("execution_trace", []) + [{
-                    "node": "answer_generation", "status": "skipped", "reason": "No evidence."}],
+                    "node": "answer_generation",
+                    "status": "skipped",
+                    "reason": "No evidence.",
+                }],
             }
 
         try:
-            # Reorder state evidence too: AnswerGenerator and CitationValidator must
-            # assign E1..En to exactly the same evidence sequence.
+            # Keep the evidence order identical for answer and citation IDs.
             result = _dump(ag.generate(state["question"], evidence))
             result_status = result.get("status", "error")
             claims = [_dump(x) for x in result.get("claims", [])]
 
-            partial_evidence = state.get("evidence_grade", {}).get("partial_supported", False)
+            partial_evidence = state.get("evidence_grade", {}).get(
+                "partial_supported", False
+            )
             if result_status == "success" and not partial_evidence:
                 graph_status = "answer_generated"
             elif result_status in {"success", "needs_review"}:
-                # A successful generation from only part of the plan must never
-                # be exposed as a fully completed research answer.
                 graph_status = "answer_needs_review"
             elif result_status == "insufficient_evidence":
                 graph_status = "insufficient_evidence"
-            elif result_status == "error":
-                graph_status = "failed"
             else:
                 graph_status = "failed"
 
@@ -329,20 +396,30 @@ def build_graph(custom_planner=None, custom_retriever=None, custom_grader=None,
                 "status": graph_status,
                 "error": result.get("error"),
                 "execution_trace": state.get("execution_trace", []) + [{
-                    "node": "answer_generation", "status": result_status,
+                    "node": "answer_generation",
+                    "status": result_status,
                     "evidence_selection": "round_robin_v5",
                     "generation_mode": result.get("generation_mode", "llm"),
-                    "execution_time": round(time.perf_counter()-start, 3),
+                    "execution_time": round(time.perf_counter() - start, 3),
                     "generation_time": result.get("generation_time", 0.0),
                     "evidence_count": result.get("evidence_count", len(evidence)),
-                    "claim_count": len(claims), "error": result.get("error"),
-                    "selected_evidence_count": result.get("evidence_count", len(evidence)),
-                    "abstained": result_status == "insufficient_evidence"}],
+                    "claim_count": len(claims),
+                    "error": result.get("error"),
+                    "selected_evidence_count": len(evidence),
+                    "abstained": result_status == "insufficient_evidence",
+                }],
             }
         except Exception as exc:
-            return {"status": "failed", "answer": "", "error": str(exc),
-                    "execution_trace": state.get("execution_trace", []) + [{
-                        "node": "answer_generation", "status": "failed", "error": str(exc)}]}
+            return {
+                "status": "failed",
+                "answer": "",
+                "error": str(exc),
+                "execution_trace": state.get("execution_trace", []) + [{
+                    "node": "answer_generation",
+                    "status": "failed",
+                    "error": str(exc),
+                }],
+            }
 
     def completeness_node(state):
         try:
