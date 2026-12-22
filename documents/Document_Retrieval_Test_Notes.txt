@@ -1,0 +1,10 @@
+DOCUMENT RETRIEVAL - SAMPLE QA LOG
+Fixture ID: RIQ-QA-09. All observations below are simulated.
+Document ingestion: 9 files (3 PDFs, 3 DOCX documents, 3 TXT files).
+Test corpus: machine learning concepts, RAG methods and project notes.
+Synthetic test run: 20 cases; 17 passed, 3 failed. Pass rate = 85%.
+Failure types: 2 missing citations; 1 incorrect cross-document answer.
+Target response time: less than 5 seconds on indexed documents.
+Example unsupported query: What is the CEO's phone number?
+Expected handling: State that uploaded documents do not contain the information.
+Important: These are mock results, not measured ResearchIQ performance.

@@ -1,0 +1,13 @@
+RESEARCHIQ - SAMPLE PROJECT NOTES
+Status: Fictional test fixture; not the user's actual project status.
+Objective: Answer questions using evidence from uploaded PDF, DOCX and TXT files.
+Architecture: file parser -> chunker -> embeddings -> vector store -> retrieval -> grounded answer.
+Prototype settings: chunk_size = 800 characters; chunk_overlap = 120 characters; top_k = 3.
+Acceptance criteria:
+- All three file formats are ingested.
+- Answers include source filename and supporting passage.
+- Unknown questions return "Insufficient evidence in uploaded documents."
+- Empty files produce a clear warning, not a crash.
+Release code: RIQ-DEMO-17.
+Planned validation: 12 retrieval queries, 6 cross-document queries and 4 unsupported queries.
+No actual project test results are claimed.

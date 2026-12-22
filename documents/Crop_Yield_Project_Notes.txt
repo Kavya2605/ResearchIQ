@@ -1,0 +1,11 @@
+CROP YIELD PREDICTION - SAMPLE PROJECT NOTES
+All numbers are fictional, for retrieval testing only.
+Project ID: AGRO-27.
+Goal: Predict yield in tonnes per hectare.
+Dataset: 1,500 farm-season records; 8 input features.
+Features: rainfall, soil pH, nitrogen, phosphorus, potassium, crop type, temperature and irrigation method.
+Split: 1,200 training records; 300 test records.
+Synthetic benchmark: Random Forest MAE = 0.42 t/ha; Gradient Boosting MAE = 0.37 t/ha.
+The smaller MAE in this example is associated with Gradient Boosting.
+Limitation: Data cover only rice and wheat in the simulated pilot. There is no mango yield data.
+Next task: Validate models on unseen districts and seasons.
