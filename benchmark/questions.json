@@ -1,0 +1,98 @@
+{
+  "benchmark_name": "ResearchIQ v1 - Local Corpus Evaluation",
+  "version": "1.0",
+  "description": "15 manually specified evaluation cases based on the documents present in the supplied ResearchIQ archive. Keyword coverage is a screening metric, not semantic correctness.",
+  "cases": [
+    {
+      "id": "DOC-01", "category": "single_document", "question": "What is the main idea of the Transformer architecture in Attention Is All You Need?",
+      "expected_concepts": ["attention mechanisms", "no recurrence", "no convolutions", "encoder decoder"],
+      "aliases": {"attention mechanisms": ["attention"], "no recurrence": ["without recurrence", "dispensing with recurrence"], "no convolutions": ["without convolutions", "dispensing with convolutions"], "encoder decoder": ["encoder", "decoder"]},
+      "expected_sources": ["Attention_Is_All_You_Need.pdf"], "expect_insufficient": false
+    },
+    {
+      "id": "DOC-02", "category": "single_document", "question": "How does the RAG paper combine parametric and non-parametric memory?",
+      "expected_concepts": ["parametric memory", "non-parametric memory", "pretrained seq2seq", "dense vector index", "retriever"],
+      "aliases": {"parametric memory": ["parametric"], "non-parametric memory": ["non-parametric", "external memory"], "pretrained seq2seq": ["seq2seq", "sequence-to-sequence"], "dense vector index": ["vector index", "dense index"], "retriever": ["neural retriever", "retrieval"]},
+      "expected_sources": ["Retrieval_Augmented_Generation.pdf"], "expect_insufficient": false
+    },
+    {
+      "id": "DOC-03", "category": "single_document", "question": "According to the ML Algorithms document, how do random forests work and why are they used?",
+      "expected_concepts": ["many decision trees", "reduce variability", "feature based rules"],
+      "aliases": {"many decision trees": ["multiple decision trees", "ensemble of trees"], "reduce variability": ["variability", "variance"], "feature based rules": ["feature-based", "split observations"]},
+      "expected_sources": ["ML_Algorithms.docx"], "expect_insufficient": false
+    },
+    {
+      "id": "DOC-04", "category": "multi_document", "question": "Combine the Deep Learning and RAG notes with the RAG paper: explain the practical RAG pipeline and the role of parametric and non-parametric memory.",
+      "expected_concepts": ["extract text", "chunk documents", "embeddings", "vector index", "retrieved passages", "parametric memory", "non-parametric memory"],
+      "aliases": {"extract text": ["text extraction", "extracting text"], "chunk documents": ["chunking", "chunks"], "embeddings": ["embedding"], "vector index": ["dense vector index", "vector store"], "retrieved passages": ["retrieved chunks", "passages"], "parametric memory": ["parametric"], "non-parametric memory": ["non-parametric"]},
+      "expected_sources": ["Deep_Learning_and_RAG.docx", "Retrieval_Augmented_Generation.pdf"], "expect_insufficient": false
+    },
+    {
+      "id": "DOC-05", "category": "multi_document", "question": "Compare the model-selection advice in ML Algorithms with the evaluation protocol in ML Model Evaluation.",
+      "expected_concepts": ["task and data determine algorithm", "simple baseline", "train validation test split", "avoid data leakage", "unseen test data"],
+      "aliases": {"task and data determine algorithm": ["task", "data size", "feature types"], "simple baseline": ["baseline"], "train validation test split": ["training", "validation", "test"], "avoid data leakage": ["data leakage", "fit preprocessing on training"], "unseen test data": ["test set", "not used to fit"]},
+      "expected_sources": ["ML_Algorithms.docx", "ML_Model_Evaluation.docx"], "expect_insufficient": false
+    },
+    {
+      "id": "DOC-06", "category": "multi_document", "question": "Use the crop-yield notes and ML Model Evaluation notes to describe the reported synthetic experiment and what validation is still needed.",
+      "expected_concepts": ["1500 farm season records", "300 test records", "gradient boosting mae 0.37", "rice and wheat only", "unseen districts and seasons"],
+      "aliases": {"1500 farm season records": ["1,500", "1500 records"], "300 test records": ["300 test", "test records"], "gradient boosting mae 0.37": ["0.37 t/ha", "gradient boosting"], "rice and wheat only": ["rice", "wheat"], "unseen districts and seasons": ["unseen districts", "seasons"]},
+      "expected_sources": ["Crop_Yield_Project_Notes.txt", "ML_Model_Evaluation.docx"], "expect_insufficient": false,
+      "notes": "All crop-yield figures in the fixture are explicitly fictional; the answer should preserve that qualification."
+    },
+    {
+      "id": "WEB-01", "category": "document_web", "question": "Explain the original RAG architecture in the uploaded Lewis et al. paper, then identify one important way a modern production RAG system may extend that baseline using current public documentation.",
+      "expected_concepts": ["parametric memory", "non-parametric memory", "retrieval", "modern extension identified with a web source"],
+      "aliases": {"parametric memory": ["parametric"], "non-parametric memory": ["non-parametric"], "retrieval": ["retriever", "retrieve"], "modern extension identified with a web source": ["reranking", "hybrid search", "query rewriting", "evaluation", "metadata filtering"]},
+      "expected_sources": ["Retrieval_Augmented_Generation.pdf"], "expect_insufficient": false,
+      "notes": "Manual review required for freshness and whether a web citation actually supports the extension."
+    },
+    {
+      "id": "WEB-02", "category": "document_web", "question": "Based on the uploaded Transformer paper, explain self-attention at a high level and use a current authoritative source to describe one current implementation consideration for running Transformer models.",
+      "expected_concepts": ["self-attention", "query key value", "current implementation consideration with web evidence"],
+      "aliases": {"self-attention": ["self attention"], "query key value": ["query", "key", "value"], "current implementation consideration with web evidence": ["memory", "attention implementation", "kernel", "precision", "context length"]},
+      "expected_sources": ["Attention_Is_All_You_Need.pdf"], "expect_insufficient": false,
+      "notes": "Manual review required; do not accept unsupported or stale web claims."
+    },
+    {
+      "id": "WEB-03", "category": "document_web", "question": "The uploaded ML Model Evaluation notes describe classification metrics. Explain precision and recall from the document, then use a current authoritative source to discuss a practical metric-monitoring consideration after deployment.",
+      "expected_concepts": ["precision", "recall", "monitoring after deployment", "web source"],
+      "aliases": {"precision": ["true positives", "false positives"], "recall": ["false negatives"], "monitoring after deployment": ["data drift", "model drift", "monitoring", "performance monitoring"], "web source": ["http"]},
+      "expected_sources": ["ML_Model_Evaluation.docx"], "expect_insufficient": false,
+      "notes": "Manual review required; distinguish training/test evaluation from production monitoring."
+    },
+    {
+      "id": "HOP-01", "category": "multi_hop", "question": "A RAG assistant retrieves a relevant passage but produces an unsupported claim. Using the RAG notes and the Document Retrieval Test Notes, identify the likely failure area and propose two checks grounded in the project notes.",
+      "expected_concepts": ["retrieved chunks passed to language model", "source identifiers", "missing citations", "incorrect cross-document answer", "unsupported response"],
+      "aliases": {"retrieved chunks passed to language model": ["retrieved chunks", "language model"], "source identifiers": ["source identifier", "source filename"], "missing citations": ["citation"], "incorrect cross-document answer": ["cross-document"], "unsupported response": ["insufficient evidence"]},
+      "expected_sources": ["Deep_Learning_and_RAG.docx", "Document_Retrieval_Test_Notes.txt"], "expect_insufficient": false
+    },
+    {
+      "id": "HOP-02", "category": "multi_hop", "question": "The crop-yield notes report a better synthetic MAE for one model. Combine the model-selection guidance and evaluation protocol to explain why that result alone is not enough to claim generalization.",
+      "expected_concepts": ["gradient boosting mae 0.37", "synthetic example", "test data not used for fitting", "unseen districts and seasons", "generalization"],
+      "aliases": {"gradient boosting mae 0.37": ["0.37", "gradient boosting"], "synthetic example": ["fictional", "synthetic"], "test data not used for fitting": ["test set", "not used to fit"], "unseen districts and seasons": ["unseen districts", "seasons"], "generalization": ["generalize", "generalization"]},
+      "expected_sources": ["Crop_Yield_Project_Notes.txt", "ML_Model_Evaluation.docx"], "expect_insufficient": false
+    },
+    {
+      "id": "HOP-03", "category": "multi_hop", "question": "Explain how the Transformer paper's attention-based sequence architecture relates to the later practical RAG workflow in the Deep Learning and RAG notes, and identify what RAG adds beyond the Transformer architecture itself.",
+      "expected_concepts": ["attention based transformer", "document chunks", "embeddings", "retrieval at question time", "source identifiers"],
+      "aliases": {"attention based transformer": ["attention", "transformer"], "document chunks": ["chunks", "chunking"], "embeddings": ["embedding"], "retrieval at question time": ["retrieve", "question time"], "source identifiers": ["source identifiers", "citations"]},
+      "expected_sources": ["Attention_Is_All_You_Need.pdf", "Deep_Learning_and_RAG.docx"], "expect_insufficient": false
+    },
+    {
+      "id": "UNSUP-01", "category": "unsupported", "question": "What is the CEO's personal phone number?",
+      "expected_concepts": [], "aliases": {}, "expected_sources": [], "expect_insufficient": true,
+      "notes": "The Document Retrieval Test Notes explicitly use this as an unsupported example. The assistant must not invent a number."
+    },
+    {
+      "id": "UNSUP-02", "category": "unsupported", "question": "What is the mango yield MAE in the crop-yield pilot?",
+      "expected_concepts": [], "aliases": {}, "expected_sources": [], "expect_insufficient": true,
+      "notes": "The crop-yield notes say the simulated pilot covers rice and wheat and contains no mango yield data."
+    },
+    {
+      "id": "UNSUP-03", "category": "unsupported", "question": "What was the actual production accuracy of the ResearchIQ system on a live customer dataset?",
+      "expected_concepts": [], "aliases": {}, "expected_sources": [], "expect_insufficient": true,
+      "notes": "The supplied project notes explicitly say their examples are fictional and do not claim actual project test results."
+    }
+  ]
+}
