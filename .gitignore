@@ -1,0 +1,69 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local vector database and generated evaluation outputs
+data/chroma/
+benchmark/results/*.json
+benchmark/results/*.csv
+
+# Logs and local editor files
+*.log
+.vscode/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors
+.vscode/
+.idea/
+
+# ChromaDB
+data/chroma/
+data/test_chroma/
+
+# Logs
+*.log
+
+# Experimental backups
+*_backup.py
+*.backup.py
+*.candidate.py
+ResearchIQ_v5_*/
+
+# Temporary files
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Generated benchmark results
+benchmark/results/
+
+# Temporary diagnostic scripts
+diagnose_*.py
+dignose_*.py
